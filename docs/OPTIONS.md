@@ -110,14 +110,6 @@ individual `mullvad <subcmd> set` calls (CLI 2026.1+). The
 daemon validates each call, so invalid values error visibly
 instead of silently corrupting /etc/mullvad-vpn/settings.json.
 
-**Options without a CLI setter in 2026.1** (left at daemon
-default until upstream exposes them):
-
-- `updateDefaultLocation` — no CLI command
-- `relay.entryProviders` — `mullvad relay set entry` supports
-  `location` and `custom-list` only
-- `relay.entryOwnership` — same limitation as entryProviders
-
 Type: `submodule`. Default: `{ }`.
 
 ### `services.mullvad-vpn-declarative.settings.apiAccess`
@@ -274,24 +266,6 @@ Relay selection constraints — provider, ownership, IP version filters.
 
 Type: `submodule`. Default: `{ }`.
 
-### `services.mullvad-vpn-declarative.settings.relay.entryOwnership`
-
-Ownership filter for the multihop entry relay.
-
-NOTE: the mullvad command has no setter for it, so
-it is parsed and not applied.
-
-Type: `one of "any", "rented", "owned"`. Default: `"any"`.
-
-### `services.mullvad-vpn-declarative.settings.relay.entryProviders`
-
-Provider filter for the multihop entry relay. null = any.
-
-NOTE: the mullvad command has no setter for it, so
-it is parsed and not applied.
-
-Type: `null or (list of string)`. Default: `null`.
-
 ### `services.mullvad-vpn-declarative.settings.relay.ipVersion`
 
 Tunnel IP version constraint.
@@ -374,15 +348,3 @@ WireGuard key rotation interval in hours. null sends
 `any`, which hands the interval back to the daemon.
 
 Type: `null or signed integer`. Default: `null`. Example: `24`.
-
-### `services.mullvad-vpn-declarative.settings.updateDefaultLocation`
-
-Auto-update the daemon's stored "default location" pin as you
-connect to different relays. False keeps a stable preferred
-location across reconnects.
-
-NOTE: no CLI setter exists in mullvad-cli 2026.1 — this
-option is parsed but not applied. Remove once upstream
-exposes a setter.
-
-Type: `boolean`. Default: `false`.

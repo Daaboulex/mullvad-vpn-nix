@@ -102,8 +102,8 @@ and the app owns it after that. Delete the file to seed it again.
 
 ## Known limits
 
-- `updateDefaultLocation`, `relay.entryProviders` and `relay.entryOwnership`
-  are accepted but not applied: the `mullvad` command has no setter for them.
+- The entry relay of a multihop route has no provider or ownership filter of
+  its own: the `mullvad` command has no setter for one.
 - The content blockers apply only with Mullvad's DNS. `dns.mode = "custom"`
   with no `dns.customServers` falls back to Mullvad's DNS.
 - Per-relay overrides and custom relay lists stay per machine, like the

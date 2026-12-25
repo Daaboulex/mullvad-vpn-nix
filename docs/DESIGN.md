@@ -68,7 +68,6 @@ All under `services.mullvad-vpn-declarative.settings`.
 | `lockdownMode` | `false` | Block all traffic when disconnected (kill-switch) | `mullvad lockdown-mode set on` or `off` |
 | `lan` | `true` | Allow local-network sharing while connected | `mullvad lan set allow` or `block` |
 | `betaProgram` | `false` | Beta update notifications | `mullvad beta-program set on` or `off` |
-| `updateDefaultLocation` | `false` | Update the stored default location as you connect to different relays | none: parsed but not applied, the `mullvad` CLI has no setter |
 | `dns.mode` | `"default"` | `"default"` = Mullvad resolvers (with optional blockers), `"custom"` = your IPs | `mullvad dns set default` or `mullvad dns set custom` |
 | `dns.blockAds` | `false` | Block ad-serving domains | `--block-ads` on `mullvad dns set default` |
 | `dns.blockTrackers` | `true` | Block tracking domains (the daemon's own default is off) | `--block-trackers` on `mullvad dns set default` |
@@ -85,8 +84,6 @@ All under `services.mullvad-vpn-declarative.settings`.
 | `relay.ipVersion` | `"any"` | Tunnel IP version: `any` / `v4` / `v6` | `mullvad relay set ip-version` |
 | `relay.providers` | `null` | Restrict relays to these hosting providers. `null` = any provider | `mullvad relay set provider`, with `any` for `null` |
 | `relay.ownership` | `"any"` | Relay ownership filter: `any` / `rented` / `owned` | `mullvad relay set ownership` |
-| `relay.entryProviders` | `null` | Provider filter for the multihop entry relay | none: parsed but not applied, the `mullvad` CLI has no setter |
-| `relay.entryOwnership` | `"any"` | Ownership filter for the multihop entry relay | none: parsed but not applied, the `mullvad` CLI has no setter |
 | `apiAccess.direct` | `true` | Direct API access | `mullvad api-access enable 1` or `disable 1` |
 | `apiAccess.mullvadBridges` | `true` | API via bridge relay (when direct is blocked) | `mullvad api-access enable 2` or `disable 2` |
 | `apiAccess.encryptedDnsProxy` | `true` | API via DoH (when direct is blocked) | `mullvad api-access enable 3` or `disable 3` |
@@ -112,17 +109,6 @@ Notes on the table:
 - The numbers after `mullvad api-access` are the built-in method indices: 1 is
   Direct, 2 is Mullvad Bridges, 3 is Encrypted DNS Proxy.
 - `mullvad relay list` shows the provider names `relay.providers` takes.
-
-## Settings with no command
-
-Three options are parsed but not applied, and stay at the daemon's default
-until upstream exposes a setter. The module states this for `mullvad` CLI
-2026.1.
-
-- `updateDefaultLocation` has no CLI command.
-- `relay.entryProviders` has none either: `mullvad relay set entry` supports
-  `location` and `custom-list` only.
-- `relay.entryOwnership` has the same limitation.
 
 ## The desktop app's preferences
 
@@ -157,6 +143,10 @@ environment or the user may already have linked the same entry there.
 
 ## What is left out, on purpose
 
+- A setting the `mullvad` command cannot set has no option. The daemon's
+  `update_default_location`, which sets the relay location from where you are,
+  has no command. `mullvad relay set entry` takes a location or a custom list,
+  but no provider and no ownership.
 - OpenVPN bridges are deprecated. Use `obfuscation.mode = "udp2tcp"` or
   `"shadowsocks"`.
 - Per-relay overrides and custom relay lists are per-device state. Use the

@@ -10,6 +10,21 @@ let
   cfg = config.services.mullvad-vpn-declarative;
   s = cfg.settings;
 
+  # why: lib.mkRemovedOptionModule reports through `assertions`, which a submodule does not have
+  removedOptions = path: names: {
+    imports = map (
+      name:
+      lib.mkRemovedOptionModule [ name ] ''
+        The `mullvad` command has no setter for `${path}.${name}`.
+      ''
+    ) names;
+    options.assertions = lib.mkOption {
+      type = lib.types.listOf lib.types.unspecified;
+      default = [ ];
+      internal = true;
+    };
+  };
+
   onOff = v: if v then "on" else "off";
   allowBlock = v: if v then "allow" else "block";
   orAny = v: if v == null then "any" else toString v;
@@ -17,9 +32,6 @@ let
   # Translate declarative settings to a sequence of `mullvad <subcmd>
   # set` invocations. The daemon validates each call and idempotent
   # writes are no-ops — safe to re-run on every rebuild.
-  #
-  # Options without a direct CLI setter are skipped here; each one's
-  # description says so.
   dnsBlockFlags = lib.concatStringsSep " " (
     lib.optional s.dns.blockAds "--block-ads"
     ++ lib.optional s.dns.blockTrackers "--block-trackers"
@@ -159,17 +171,12 @@ in
         individual `mullvad <subcmd> set` calls (CLI 2026.1+). The
         daemon validates each call, so invalid values error visibly
         instead of silently corrupting /etc/mullvad-vpn/settings.json.
-
-        **Options without a CLI setter in 2026.1** (left at daemon
-        default until upstream exposes them):
-
-        - `updateDefaultLocation` — no CLI command
-        - `relay.entryProviders` — `mullvad relay set entry` supports
-          `location` and `custom-list` only
-        - `relay.entryOwnership` — same limitation as entryProviders
       '';
       default = { };
       type = lib.types.submodule {
+        imports = [
+          (removedOptions "services.mullvad-vpn-declarative.settings" [ "updateDefaultLocation" ])
+        ];
         options = {
           autoConnect = lib.mkOption {
             type = lib.types.bool;
@@ -190,19 +197,6 @@ in
             type = lib.types.bool;
             default = false;
             description = "Opt into beta update notifications.";
-          };
-          updateDefaultLocation = lib.mkOption {
-            type = lib.types.bool;
-            default = false;
-            description = ''
-              Auto-update the daemon's stored "default location" pin as you
-              connect to different relays. False keeps a stable preferred
-              location across reconnects.
-
-              NOTE: no CLI setter exists in mullvad-cli 2026.1 — this
-              option is parsed but not applied. Remove once upstream
-              exposes a setter.
-            '';
           };
 
           dns = lib.mkOption {
@@ -319,6 +313,12 @@ in
             default = { };
             description = "Relay selection constraints — provider, ownership, IP version filters.";
             type = lib.types.submodule {
+              imports = [
+                (removedOptions "services.mullvad-vpn-declarative.settings.relay" [
+                  "entryProviders"
+                  "entryOwnership"
+                ])
+              ];
               options = {
                 ipVersion = lib.mkOption {
                   type = lib.types.enum [
@@ -353,30 +353,6 @@ in
                     "owned" = Mullvad-owned servers (more privacy).
                     "rented" = third-party datacenters.
                     "any" = no filter.
-                  '';
-                };
-                entryProviders = lib.mkOption {
-                  type = lib.types.nullOr (lib.types.listOf lib.types.str);
-                  default = null;
-                  description = ''
-                    Provider filter for the multihop entry relay. null = any.
-
-                    NOTE: the mullvad command has no setter for it, so
-                    it is parsed and not applied.
-                  '';
-                };
-                entryOwnership = lib.mkOption {
-                  type = lib.types.enum [
-                    "any"
-                    "rented"
-                    "owned"
-                  ];
-                  default = "any";
-                  description = ''
-                    Ownership filter for the multihop entry relay.
-
-                    NOTE: the mullvad command has no setter for it, so
-                    it is parsed and not applied.
                   '';
                 };
               };
@@ -472,6 +448,8 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    assertions = s.assertions ++ s.relay.assertions;
+
     services.mullvad-vpn = {
       enable = true;
       inherit (cfg) package;
