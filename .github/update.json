@@ -5,6 +5,9 @@
   },
   "packageFile": null,
   "hashes": [],
+  "alsoInNixpkgs": {
+    "mullvad-vpn": "nixpkgs' own package, unchanged. This repo adds the modules that declare the daemon's settings."
+  },
   "description": "Mullvad VPN packaged for NixOS - declarative daemon settings, Home Manager GUI prefs, packages from nixpkgs",
   "topics": [
     "nix",
