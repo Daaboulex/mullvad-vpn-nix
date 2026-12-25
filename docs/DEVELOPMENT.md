@@ -19,16 +19,21 @@ per clone.
 
 ## Checks
 
-[`flake.nix`](../flake.nix) declares two checks of its own. Each instantiates
-a module with its switch on, so that activation errors surface.
+[`flake.nix`](../flake.nix) declares three checks of its own. The first two
+instantiate a module with its switch on, so that activation errors surface.
 
 - `checks.module-eval-nixos` instantiates
   [`nixos-module.nix`](../nixos-module.nix) with
   `services.mullvad-vpn-declarative.enable = true`.
 - `checks.module-eval-hm` instantiates [`hm-module.nix`](../hm-module.nix)
   with `programs.mullvad-vpn-gui.enable = true`.
+- `checks.apply-commands-parse` builds the apply script from the defaults and
+  from a configuration that sets every option, once for each value of an option
+  with a fixed list of values. It runs each `mullvad` command of those scripts
+  through the packaged client and fails on one the client refuses. A new option
+  fails it until the configuration in `flake.nix` sets that option too.
 
-Neither starts the daemon or runs the apply script.
+None of them starts the daemon, so none proves that a setting takes effect.
 
 ## CI
 
