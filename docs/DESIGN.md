@@ -52,30 +52,11 @@ What the code adds to those steps:
 ## What enabling the module also does
 
 Enabling the module also enables the desktop app
-(`services.mullvad-vpn.gui.enable`), loads the `wireguard` kernel module, and
-starts `mullvad-daemon.service` only after `systemd-modules-load.service`.
-
-The desktop app is enabled because it no longer ships inside the daemon
-package. nixpkgs splits the daemon (`pkgs.mullvad`) from the desktop app
+(`services.mullvad-vpn.gui.enable`), because it no longer ships inside the
+daemon package. nixpkgs splits the daemon (`pkgs.mullvad`) from the desktop app
 (`pkgs.mullvad-vpn`). `services.mullvad-vpn-declarative.package` is the daemon
 package, which also carries the `mullvad` CLI the apply script drives. The app
 package is chosen by `services.mullvad-vpn.gui.package`.
-
-The `wireguard` module is loaded because nixpkgs' `services.mullvad-vpn` only
-adds `tun`. Without `wireguard` loaded the daemon falls back to userspace
-WireGuard, and that fallback has a race. It creates the TUN device and at once
-tries to set an IPv6 address, before the kernel has registered
-`/proc/sys/net/ipv6/conf/wg-mullvad/`. The daemon reports
-`Failed to set IPv6 address`, enters its error state and blocks all traffic,
-which looks like the WiFi dying on a rebuild. The kernel's WireGuard creates
-that sysctl tree together with the link, so it has no race. The fix belongs in
-nixpkgs' own module, where it is one line. The line here is a harmless
-duplicate once it lands there.
-
-The daemon is ordered after `systemd-modules-load.service`, and requires it,
-because `boot.kernelModules` only puts a module on the load list and orders no
-service. Without the ordering, on a cold boot the daemon can start before the
-modules are loaded, hit the userspace fallback and block traffic for that boot.
 
 ## What each setting runs
 

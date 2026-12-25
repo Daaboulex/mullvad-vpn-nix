@@ -39,9 +39,8 @@ Then import the module and switch it on:
 }
 ```
 
-That turns on nixpkgs' `services.mullvad-vpn` with its desktop app, and loads
-the `wireguard` kernel module before the daemon starts. Log in once on each
-machine with `mullvad account login`, which stays a manual step.
+That turns on nixpkgs' `services.mullvad-vpn` with its desktop app. Log in once
+on each machine with `mullvad account login`, which stays a manual step.
 
 The module applies its defaults too. With nothing else set it turns on
 auto-connect, multihop, DAITA, quantum-resistant key exchange and tracker

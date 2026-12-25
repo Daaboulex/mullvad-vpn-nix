@@ -479,31 +479,6 @@ in
       gui.enable = true;
     };
 
-    # Pre-load the wireguard kernel module. Vanilla NixOS `services.mullvad-vpn`
-    # only adds `tun`. Without `wireguard` loaded, mullvad-daemon falls back
-    # to wg-userspace (boringtun-style TUN). That fallback has a race: it
-    # creates the TUN device and immediately tries to set an IPv6 address
-    # before the kernel finishes registering /proc/sys/net/ipv6/conf/wg-mullvad/.
-    # ENOENT bubbles up as `Failed to set IPv6 address`, the daemon enters
-    # auto-error-state lockdown and blocks ALL traffic — symptom looks like
-    # "WiFi died" on rebuild. Native kernel WG creates the sysctl tree
-    # synchronously with link creation, so no race.
-    #
-    # NOTE: this fix belongs upstream in nixpkgs's services.mullvad-vpn
-    # module (one-line patch: "tun" → [ "tun" "wireguard" ]). Keep this here
-    # until that PR lands; harmless duplicate after.
-    boot.kernelModules = [ "wireguard" ];
-
-    # Order mullvad-daemon AFTER kernel-module load. boot.kernelModules
-    # only declares membership of the load list — it does not order
-    # downstream services. Without this, on cold boot mullvad-daemon can
-    # start before systemd-modules-load.service finishes, hit the userspace
-    # fallback, and reproduce the original ENOENT lockdown for one boot.
-    systemd.services.mullvad-daemon = {
-      after = [ "systemd-modules-load.service" ];
-      requires = [ "systemd-modules-load.service" ];
-    };
-
     systemd.services.mullvad-apply-settings = {
       description = "Apply declarative Mullvad VPN settings";
       # `wants =` (not bare `after =`) ensures mullvad-daemon is actually
