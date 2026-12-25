@@ -5,11 +5,6 @@
   },
   "packageFile": null,
   "hashes": [],
-  "verify": {
-    "binary": null,
-    "args": null,
-    "check": "eval"
-  },
   "description": "Mullvad VPN packaged for NixOS - declarative daemon settings, Home Manager GUI prefs, packages from nixpkgs",
   "topics": [
     "nix",
