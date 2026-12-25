@@ -102,48 +102,6 @@
               };
             };
           };
-
-          commandsParseCheck =
-            {
-              name,
-              client,
-              program,
-              scripts,
-              wrapper ? "",
-            }:
-            # why: with no daemon to reach, a command the client understands ends with status 1 and a usage error with 2
-            pkgs.runCommand name { nativeBuildInputs = [ client ]; } ''
-              understood() {
-                status=0
-                eval "$1" </dev/null >/dev/null 2>refusal || status=$?
-                [ "$status" -le 1 ]
-              }
-
-              if understood "${program} no-such-command"; then
-                echo "${program} does not refuse a command it does not have, so this check proves nothing" >&2
-                exit 1
-              fi
-
-              sed -n 's/^[[:space:]]*${wrapper}\(${program} \)/\1/p' ${toString scripts} | sort -u >commands
-              if [ ! -s commands ]; then
-                echo "the scripts hold no ${program} command" >&2
-                exit 1
-              fi
-
-              refused=0
-              while IFS= read -r command; do
-                if ! understood "$command"; then
-                  refused=$((refused + 1))
-                  echo "${program} exits with status $status on: $command" >&2
-                  cat refusal >&2
-                fi
-              done <commands
-              if [ "$refused" -gt 0 ]; then
-                echo "$refused of $(wc -l <commands) commands refused" >&2
-                exit 1
-              fi
-              echo "$(wc -l <commands) commands parsed" >$out
-            '';
         in
         {
           packages.mullvad-vpn = pkgs.mullvad-vpn;
@@ -154,6 +112,45 @@
             inherit system;
             module = ./nixos-module.nix;
             config = everyOption;
+          };
+
+          std.vm.daemon = {
+            emulate = true;
+            nodes.machine.imports = [
+              ./nixos-module.nix
+              everyOption
+            ];
+            testScript = ''
+              import json
+
+
+              def settings():
+                  return json.loads(machine.succeed("cat /etc/mullvad-vpn/settings.json"))
+
+
+              with subtest("the daemon takes every declared setting"):
+                  machine.wait_for_unit("mullvad-daemon.service")
+                  machine.succeed("systemctl start mullvad-apply-settings.service")
+
+              with subtest("the daemon reports what was declared"):
+                  for command, answer in {
+                      "auto-connect get": "Autoconnect: on",
+                      "lockdown-mode get": "on",
+                      "lan get": "allow",
+                      "dns get": "9.9.9.9",
+                      "relay get": "31173",
+                      "anti-censorship get": "51820",
+                  }.items():
+                      said = machine.succeed(f"mullvad {command}")
+                      assert answer in said, f"mullvad {command} says {said}, without {answer}"
+                  tunnel = settings()["tunnel_options"]
+                  assert tunnel["wireguard"]["mtu"] == 1280, tunnel
+
+              with subtest("applying the settings again changes none"):
+                  before = settings()
+                  machine.succeed("systemctl start mullvad-apply-settings.service")
+                  assert settings() == before
+            '';
           };
 
           checks.module-eval-hm = inputs.std.lib.homeModuleCheck {
@@ -229,22 +226,25 @@
             in
             lib.throwIf (unset != [ ])
               "apply-commands-parse sets no value for ${lib.concatMapStringsSep ", " toString unset}"
-              (commandsParseCheck {
-                name = "apply-commands-parse";
-                client = pkgs.mullvad;
-                program = "mullvad";
-                wrapper = "run ";
-                scripts =
-                  map
-                    (config: (evaluate config).config.systemd.services.mullvad-apply-settings.serviceConfig.ExecStart)
-                    (
-                      [
-                        enabled
-                        everySwitchOff
-                      ]
-                      ++ everyChoice
-                    );
-              });
+              (
+                inputs.std.lib.commandsParse {
+                  inherit pkgs;
+                  name = "apply-commands-parse";
+                  client = pkgs.mullvad;
+                  program = "mullvad";
+                  command = "^[[:space:]]*run (mullvad .*)$";
+                  scripts =
+                    map
+                      (config: (evaluate config).config.systemd.services.mullvad-apply-settings.serviceConfig.ExecStart)
+                      (
+                        [
+                          enabled
+                          everySwitchOff
+                        ]
+                        ++ everyChoice
+                      );
+                }
+              );
         };
     };
 }

@@ -19,7 +19,7 @@ per clone.
 
 ## Checks
 
-[`flake.nix`](../flake.nix) declares three checks of its own. The first two
+[`flake.nix`](../flake.nix) declares four checks of its own. The first two
 instantiate a module with every option set, so that activation errors surface.
 
 - `checks.module-eval-nixos` instantiates
@@ -31,8 +31,11 @@ instantiate a module with every option set, so that activation errors surface.
   option with a fixed list of values. It runs each `mullvad` command of those
   scripts through the packaged client and fails on one the client refuses. A
   new option fails it until `everyOption` sets that option too.
+- `checks.vm-daemon` boots a virtual machine with `everyOption`. The daemon has
+  to take every setting, report the declared values, and hold the same settings
+  after they are applied a second time. By name: `nix build -L .#vm.daemon`.
 
-None of them starts the daemon, so none proves that a setting takes effect.
+No check has an account, so none proves that a tunnel comes up.
 
 ## CI
 
