@@ -77,11 +77,6 @@ because `boot.kernelModules` only puts a module on the load list and orders no
 service. Without the ordering, on a cold boot the daemon can start before the
 modules are loaded, hit the userspace fallback and block traffic for that boot.
 
-The module also installs an icon. nixpkgs' `mullvad-vpn` ships its SVG only
-under `share/mullvad-vpn/resources`, while its desktop entry asks for
-`Icon=mullvad-vpn`. The module links the SVG into
-`share/icons/hicolor/scalable/apps` until nixpkgs installs it there itself.
-
 ## What each setting runs
 
 All under `services.mullvad-vpn-declarative.settings`.
@@ -95,7 +90,7 @@ All under `services.mullvad-vpn-declarative.settings`.
 | `updateDefaultLocation` | `false` | Update the stored default location as you connect to different relays | none: parsed but not applied, the `mullvad` CLI has no setter |
 | `dns.mode` | `"default"` | `"default"` = Mullvad resolvers (with optional blockers), `"custom"` = your IPs | `mullvad dns set default` or `mullvad dns set custom` |
 | `dns.blockAds` | `false` | Block ad-serving domains | `--block-ads` on `mullvad dns set default` |
-| `dns.blockTrackers` | `true` | Block tracking domains (Mullvad daemon default) | `--block-trackers` on `mullvad dns set default` |
+| `dns.blockTrackers` | `true` | Block tracking domains (the daemon's own default is off) | `--block-trackers` on `mullvad dns set default` |
 | `dns.blockMalware` | `false` | Block known-malware domains | `--block-malware` on `mullvad dns set default` |
 | `dns.blockAdultContent` | `false` | Block adult-content domains | `--block-adult-content` on `mullvad dns set default` |
 | `dns.blockGambling` | `false` | Block gambling domains | `--block-gambling` on `mullvad dns set default` |
@@ -116,24 +111,23 @@ All under `services.mullvad-vpn-declarative.settings`.
 | `apiAccess.encryptedDnsProxy` | `true` | API via DoH (when direct is blocked) | `mullvad api-access enable 3` or `disable 3` |
 | `tunnel.quantumResistant` | `"on"` | Post-quantum key exchange | `mullvad tunnel set quantum-resistant` |
 | `tunnel.ipv6` | `true` | IPv6 inside tunnel | `mullvad tunnel set ipv6 on` or `off` |
-| `tunnel.mtu` | `null` | Tunnel MTU | `mullvad tunnel set mtu`, and no command for `null` |
-| `tunnel.rotationIntervalHours` | `null` | WireGuard key rotation interval in hours | `mullvad tunnel set rotation-interval`, and no command for `null` |
+| `tunnel.mtu` | `null` | Tunnel MTU | `mullvad tunnel set mtu`, with `any` for `null` |
+| `tunnel.rotationIntervalHours` | `null` | WireGuard key rotation interval in hours | `mullvad tunnel set rotation-interval`, with `any` for `null` |
 | `tunnel.daita.enable` | `true` | DAITA (Defense Against AI-guided Traffic Analysis) | `mullvad tunnel set daita on` or `off` |
 | `tunnel.daita.useMultihopIfNecessary` | `true` | Auto-multihop when chosen exit doesn't support DAITA | `mullvad tunnel set daita-direct-only`, inverted: `true` sets `off` |
 
 Notes on the table:
 
-- The DNS blocker defaults match the daemon's own defaults at settings version
-  15: only trackers are blocked, every other blocker is opt-in.
+- The daemon itself blocks nothing by default. The module turns tracker
+  blocking on and leaves every other blocker opt-in.
 - With `dns.mode = "custom"` the blockers are not passed. With
   `dns.mode = "custom"` and an empty `dns.customServers` the module runs
   `mullvad dns set default` with the blockers instead, to avoid a CLI error.
 - The CLI renamed obfuscation to anti-censorship in 2026.1. The field in
   `settings.json` is still `obfuscation_settings`, and the option keeps the
   old name.
-- `tunnel.mtu` and `tunnel.rotationIntervalHours` run no command while they
-  are `null`. The daemon keeps whatever value it holds, its own default or one
-  set earlier.
+- `tunnel.mtu` and `tunnel.rotationIntervalHours` send `any` while they are
+  `null`, which hands the value back to the daemon and undoes one set earlier.
 - The numbers after `mullvad api-access` are the built-in method indices: 1 is
   Direct, 2 is Mullvad Bridges, 3 is Encrypted DNS Proxy.
 - `mullvad relay list` shows the provider names `relay.providers` takes.

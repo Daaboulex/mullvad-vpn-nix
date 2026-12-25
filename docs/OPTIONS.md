@@ -358,21 +358,20 @@ Type: `boolean`. Default: `true`.
 
 ### `services.mullvad-vpn-declarative.settings.tunnel.mtu`
 
-Tunnel MTU. null sends nothing, so the daemon keeps the value it has.
+Tunnel MTU. null sends `any`, which hands the choice back to the daemon.
 
 Type: `null or signed integer`. Default: `null`. Example: `1280`.
 
 ### `services.mullvad-vpn-declarative.settings.tunnel.quantumResistant`
 
-Quantum-resistant key exchange for the tunnel. `auto` leaves the choice to the daemon.
+Quantum-resistant key exchange for the tunnel.
 
-Type: `one of "auto", "on", "off"`. Default: `"on"`.
+Type: `one of "on", "off"`. Default: `"on"`.
 
 ### `services.mullvad-vpn-declarative.settings.tunnel.rotationIntervalHours`
 
 WireGuard key rotation interval in hours. null sends
-nothing, so the daemon keeps the interval it has
-(about 7 days on a fresh install).
+`any`, which hands the interval back to the daemon.
 
 Type: `null or signed integer`. Default: `null`. Example: `24`.
 

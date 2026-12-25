@@ -12,15 +12,14 @@ let
 
   onOff = v: if v then "on" else "off";
   allowBlock = v: if v then "allow" else "block";
-  portArg = v: if v == null then "any" else toString v;
+  orAny = v: if v == null then "any" else toString v;
 
   # Translate declarative settings to a sequence of `mullvad <subcmd>
   # set` invocations. The daemon validates each call and idempotent
   # writes are no-ops — safe to re-run on every rebuild.
   #
-  # Options without a direct CLI setter (see module-level comments) are
-  # intentionally skipped here; the applyScript comment block below
-  # spells out which ones.
+  # Options without a direct CLI setter are skipped here; each one's
+  # description says so.
   dnsBlockFlags = lib.concatStringsSep " " (
     lib.optional s.dns.blockAds "--block-ads"
     ++ lib.optional s.dns.blockTrackers "--block-trackers"
@@ -105,9 +104,9 @@ let
 
       # Anti-censorship (formerly "obfuscation" in settings.json)
       run mullvad anti-censorship set mode ${s.obfuscation.mode}
-      run mullvad anti-censorship set udp2tcp --port ${portArg s.obfuscation.udp2tcpPort}
-      run mullvad anti-censorship set shadowsocks --port ${portArg s.obfuscation.shadowsocksPort}
-      run mullvad anti-censorship set wireguard-port --port ${portArg s.obfuscation.wireguardPort}
+      run mullvad anti-censorship set udp2tcp --port ${orAny s.obfuscation.udp2tcpPort}
+      run mullvad anti-censorship set shadowsocks --port ${orAny s.obfuscation.shadowsocksPort}
+      run mullvad anti-censorship set wireguard-port --port ${orAny s.obfuscation.wireguardPort}
 
       # Relay constraints
       run mullvad relay set multihop ${onOff s.multihop.enable}
@@ -121,12 +120,8 @@ let
       run mullvad tunnel set daita ${onOff s.tunnel.daita.enable}
       # daita-direct-only=on is the inverse of useMultihopIfNecessary=true
       run mullvad tunnel set daita-direct-only ${onOff (!s.tunnel.daita.useMultihopIfNecessary)}
-      ${lib.optionalString (s.tunnel.mtu != null) ''
-        run mullvad tunnel set mtu ${toString s.tunnel.mtu}
-      ''}
-      ${lib.optionalString (s.tunnel.rotationIntervalHours != null) ''
-        run mullvad tunnel set rotation-interval ${toString s.tunnel.rotationIntervalHours}
-      ''}
+      run mullvad tunnel set mtu ${orAny s.tunnel.mtu}
+      run mullvad tunnel set rotation-interval ${orAny s.tunnel.rotationIntervalHours}
 
       # API access methods (built-in indices: 1=Direct, 2=Mullvad Bridges,
       # 3=Encrypted DNS Proxy). `enable` / `disable` are idempotent.
@@ -223,8 +218,7 @@ in
                   default = "default";
                   description = "`default` uses Mullvad's DNS with the blockers set here. `custom` uses `customServers` and no blocker.";
                 };
-                # Defaults match Mullvad daemon defaults (settings_version=15):
-                # only trackers blocked by default. All other blockers are opt-in.
+                # why: the daemon itself blocks nothing by default; this module turns tracker blocking on and leaves every other blocker opt-in
                 blockAds = lib.mkOption {
                   type = lib.types.bool;
                   default = false;
@@ -367,8 +361,8 @@ in
                   description = ''
                     Provider filter for the multihop entry relay. null = any.
 
-                    NOTE: no CLI setter in mullvad-cli 2026.1 — parsed
-                    but not applied (see top-level comment).
+                    NOTE: the mullvad command has no setter for it, so
+                    it is parsed and not applied.
                   '';
                 };
                 entryOwnership = lib.mkOption {
@@ -381,8 +375,8 @@ in
                   description = ''
                     Ownership filter for the multihop entry relay.
 
-                    NOTE: no CLI setter in mullvad-cli 2026.1 — parsed
-                    but not applied (see top-level comment).
+                    NOTE: the mullvad command has no setter for it, so
+                    it is parsed and not applied.
                   '';
                 };
               };
@@ -420,12 +414,11 @@ in
               options = {
                 quantumResistant = lib.mkOption {
                   type = lib.types.enum [
-                    "auto"
                     "on"
                     "off"
                   ];
                   default = "on";
-                  description = "Quantum-resistant key exchange for the tunnel. `auto` leaves the choice to the daemon.";
+                  description = "Quantum-resistant key exchange for the tunnel.";
                 };
                 ipv6 = lib.mkOption {
                   type = lib.types.bool;
@@ -436,7 +429,7 @@ in
                   type = lib.types.nullOr lib.types.int;
                   default = null;
                   example = 1280;
-                  description = "Tunnel MTU. null sends nothing, so the daemon keeps the value it has.";
+                  description = "Tunnel MTU. null sends `any`, which hands the choice back to the daemon.";
                 };
                 rotationIntervalHours = lib.mkOption {
                   type = lib.types.nullOr lib.types.int;
@@ -444,8 +437,7 @@ in
                   example = 24;
                   description = ''
                     WireGuard key rotation interval in hours. null sends
-                    nothing, so the daemon keeps the interval it has
-                    (about 7 days on a fresh install).
+                    `any`, which hands the interval back to the daemon.
                   '';
                 };
                 daita = lib.mkOption {
@@ -486,17 +478,6 @@ in
       # The desktop app no longer ships inside the daemon package; keep it installed.
       gui.enable = true;
     };
-
-    # nixpkgs' mullvad-vpn ships its svg only under share/mullvad-vpn/resources
-    # while its .desktop asks for Icon=mullvad-vpn — expose the icon until
-    # nixpkgs installs it into share/icons itself.
-    environment.systemPackages = [
-      (pkgs.runCommand "mullvad-vpn-icon" { } ''
-        mkdir -p $out/share/icons/hicolor/scalable/apps
-        ln -s ${config.services.mullvad-vpn.gui.package}/share/mullvad-vpn/resources/icon.svg \
-          $out/share/icons/hicolor/scalable/apps/mullvad-vpn.svg
-      '')
-    ];
 
     # Pre-load the wireguard kernel module. Vanilla NixOS `services.mullvad-vpn`
     # only adds `tun`. Without `wireguard` loaded, mullvad-daemon falls back
