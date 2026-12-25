@@ -80,6 +80,7 @@ All under `services.mullvad-vpn-declarative.settings`.
 | `obfuscation.udp2tcpPort` | `null` | UDP2TCP port. `null` = daemon picks | `mullvad anti-censorship set udp2tcp --port`, with `any` for `null` |
 | `obfuscation.shadowsocksPort` | `null` | Shadowsocks port. `null` = daemon picks | `mullvad anti-censorship set shadowsocks --port`, with `any` for `null` |
 | `obfuscation.wireguardPort` | `null` | WireGuard port. `null` = daemon picks | `mullvad anti-censorship set wireguard-port --port`, with `any` for `null` |
+| `obfuscation.lwoPort` | `null` | LWO port. `null` = daemon picks | `mullvad anti-censorship set lwo --port`, with `any` for `null` |
 | `multihop.enable` | `true` | Route through entry-then-exit relay | `mullvad relay set multihop on` or `off` |
 | `relay.ipVersion` | `"any"` | Tunnel IP version: `any` / `v4` / `v6` | `mullvad relay set ip-version` |
 | `relay.providers` | `null` | Restrict relays to these hosting providers. `null` = any provider | `mullvad relay set provider`, with `any` for `null` |

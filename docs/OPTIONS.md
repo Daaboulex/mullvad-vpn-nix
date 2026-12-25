@@ -106,7 +106,7 @@ Type: `package`. Default: `pkgs.mullvad`.
 ### `services.mullvad-vpn-declarative.settings`
 
 Declarative Mullvad daemon settings. Applied on activation via
-individual `mullvad <subcmd> set` calls (CLI 2026.1+). The
+individual `mullvad <subcmd> set` calls (CLI 2026.3+). The
 daemon validates each call, so invalid values error visibly
 instead of silently corrupting /etc/mullvad-vpn/settings.json.
 
@@ -233,6 +233,12 @@ Type: `boolean`. Default: `true`.
 How the WireGuard traffic is disguised where a network blocks or throttles it.
 
 Type: `submodule`. Default: `{ }`.
+
+### `services.mullvad-vpn-declarative.settings.obfuscation.lwoPort`
+
+Pin LWO port, one of the ports the relays take for WireGuard. null = daemon picks.
+
+Type: `null or 16 bit unsigned integer; between 0 and 65535 (both inclusive)`. Default: `null`.
 
 ### `services.mullvad-vpn-declarative.settings.obfuscation.mode`
 

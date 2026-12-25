@@ -119,6 +119,7 @@ let
       run mullvad anti-censorship set udp2tcp --port ${orAny s.obfuscation.udp2tcpPort}
       run mullvad anti-censorship set shadowsocks --port ${orAny s.obfuscation.shadowsocksPort}
       run mullvad anti-censorship set wireguard-port --port ${orAny s.obfuscation.wireguardPort}
+      run mullvad anti-censorship set lwo --port ${orAny s.obfuscation.lwoPort}
 
       # Relay constraints
       run mullvad relay set multihop ${onOff s.multihop.enable}
@@ -168,7 +169,7 @@ in
     settings = lib.mkOption {
       description = ''
         Declarative Mullvad daemon settings. Applied on activation via
-        individual `mullvad <subcmd> set` calls (CLI 2026.1+). The
+        individual `mullvad <subcmd> set` calls (CLI 2026.3+). The
         daemon validates each call, so invalid values error visibly
         instead of silently corrupting /etc/mullvad-vpn/settings.json.
       '';
@@ -292,6 +293,11 @@ in
                   type = lib.types.nullOr lib.types.port;
                   default = null;
                   description = "Pin WireGuard port (when not obfuscated). null = daemon picks.";
+                };
+                lwoPort = lib.mkOption {
+                  type = lib.types.nullOr lib.types.port;
+                  default = null;
+                  description = "Pin LWO port, one of the ports the relays take for WireGuard. null = daemon picks.";
                 };
               };
             };

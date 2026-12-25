@@ -12,7 +12,7 @@ module applies those settings through the `mullvad` command, which the daemon
 validates, so a wrong value fails visibly.
 
 It is written against NixOS unstable for `x86_64-linux` and `aarch64-linux`,
-and needs the `mullvad` command of version 2026.1 or later. The packages come
+and needs the `mullvad` command of version 2026.3 or later. The packages come
 straight from nixpkgs, with no overlay and no version pin. The repository's
 checks only evaluate the two modules. No check starts the daemon, so none
 proves that a setting takes effect.
