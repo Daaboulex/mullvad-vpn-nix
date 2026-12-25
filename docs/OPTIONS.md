@@ -278,8 +278,8 @@ Type: `submodule`. Default: `{ }`.
 
 Ownership filter for the multihop entry relay.
 
-NOTE: no CLI setter in mullvad-cli 2026.1 — parsed
-but not applied (see top-level comment).
+NOTE: the mullvad command has no setter for it, so
+it is parsed and not applied.
 
 Type: `one of "any", "rented", "owned"`. Default: `"any"`.
 
@@ -287,8 +287,8 @@ Type: `one of "any", "rented", "owned"`. Default: `"any"`.
 
 Provider filter for the multihop entry relay. null = any.
 
-NOTE: no CLI setter in mullvad-cli 2026.1 — parsed
-but not applied (see top-level comment).
+NOTE: the mullvad command has no setter for it, so
+it is parsed and not applied.
 
 Type: `null or (list of string)`. Default: `null`.
 
