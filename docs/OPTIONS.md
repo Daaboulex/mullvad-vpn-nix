@@ -309,6 +309,24 @@ Settings of the WireGuard tunnel itself.
 
 Type: `submodule`. Default: `{ }`.
 
+### `services.mullvad-vpn-declarative.settings.tunnel.allowedIps`
+
+Addresses and CIDR ranges WireGuard carries through the
+tunnel. An empty list carries all traffic, which is
+Mullvad's default. A list that leaves out what the app
+itself needs can cut the connection.
+
+Type: `list of string`. Default: `[ ]`.
+
+Example:
+
+```nix
+[
+  "10.0.0.0/24"
+  "fd00::/8"
+]
+```
+
 ### `services.mullvad-vpn-declarative.settings.tunnel.daita`
 
 DAITA, Mullvad's defence against traffic analysis.
@@ -354,3 +372,9 @@ WireGuard key rotation interval in hours. null sends
 `any`, which hands the interval back to the daemon.
 
 Type: `null or signed integer`. Default: `null`. Example: `24`.
+
+### `services.mullvad-vpn-declarative.settings.tunnel.userspace`
+
+Run WireGuard in the daemon instead of the kernel.
+
+Type: `boolean`. Default: `false`.
