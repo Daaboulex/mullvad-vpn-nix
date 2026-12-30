@@ -91,6 +91,8 @@ All under `services.mullvad-vpn-declarative.settings`.
 | `tunnel.quantumResistant` | `"on"` | Post-quantum key exchange | `mullvad tunnel set quantum-resistant` |
 | `tunnel.ipv6` | `true` | IPv6 inside tunnel | `mullvad tunnel set ipv6 on` or `off` |
 | `tunnel.mtu` | `null` | Tunnel MTU | `mullvad tunnel set mtu`, with `any` for `null` |
+| `tunnel.allowedIps` | `[ ]` | Addresses the tunnel carries. Empty = all | `mullvad tunnel set allowed-ips`, comma separated |
+| `tunnel.userspace` | `false` | WireGuard in the daemon instead of the kernel | `mullvad tunnel set userspace on` or `off` |
 | `tunnel.rotationIntervalHours` | `null` | WireGuard key rotation interval in hours | `mullvad tunnel set rotation-interval`, with `any` for `null` |
 | `tunnel.daita.enable` | `true` | DAITA (Defense Against AI-guided Traffic Analysis) | `mullvad tunnel set daita on` or `off` |
 | `tunnel.daita.useMultihopIfNecessary` | `true` | Auto-multihop when chosen exit doesn't support DAITA | `mullvad tunnel set daita-direct-only`, inverted: `true` sets `off` |

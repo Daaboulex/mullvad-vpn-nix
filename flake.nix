@@ -94,6 +94,11 @@
                 quantumResistant = "on";
                 ipv6 = true;
                 mtu = 1280;
+                allowedIps = [
+                  "10.0.0.0/8"
+                  "fd00::/8"
+                ];
+                userspace = true;
                 rotationIntervalHours = 24;
                 daita = {
                   enable = true;
@@ -145,6 +150,8 @@
                       assert answer in said, f"mullvad {command} says {said}, without {answer}"
                   tunnel = settings()["tunnel_options"]
                   assert tunnel["wireguard"]["mtu"] == 1280, tunnel
+                  assert tunnel["wireguard"]["userspace"] is True, tunnel
+                  assert "fd00::/8" in machine.succeed("cat /etc/mullvad-vpn/settings.json")
 
               with subtest("applying the settings again changes none"):
                   before = settings()

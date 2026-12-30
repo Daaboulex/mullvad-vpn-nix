@@ -134,6 +134,8 @@ let
       # daita-direct-only=on is the inverse of useMultihopIfNecessary=true
       run mullvad tunnel set daita-direct-only ${onOff (!s.tunnel.daita.useMultihopIfNecessary)}
       run mullvad tunnel set mtu ${orAny s.tunnel.mtu}
+      run mullvad tunnel set allowed-ips ${lib.escapeShellArg (lib.concatStringsSep "," s.tunnel.allowedIps)}
+      run mullvad tunnel set userspace ${onOff s.tunnel.userspace}
       run mullvad tunnel set rotation-interval ${orAny s.tunnel.rotationIntervalHours}
 
       # API access methods (built-in indices: 1=Direct, 2=Mullvad Bridges,
@@ -412,6 +414,25 @@ in
                   default = null;
                   example = 1280;
                   description = "Tunnel MTU. null sends `any`, which hands the choice back to the daemon.";
+                };
+                allowedIps = lib.mkOption {
+                  type = lib.types.listOf lib.types.str;
+                  default = [ ];
+                  example = [
+                    "10.0.0.0/24"
+                    "fd00::/8"
+                  ];
+                  description = ''
+                    Addresses and CIDR ranges WireGuard carries through the
+                    tunnel. An empty list carries all traffic, which is
+                    Mullvad's default. A list that leaves out what the app
+                    itself needs can cut the connection.
+                  '';
+                };
+                userspace = lib.mkOption {
+                  type = lib.types.bool;
+                  default = false;
+                  description = "Run WireGuard in the daemon instead of the kernel.";
                 };
                 rotationIntervalHours = lib.mkOption {
                   type = lib.types.nullOr lib.types.int;
